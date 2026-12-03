@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseFlow | Sign in</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=10">
+</head>
+<body class="auth-body">
+
+<main class="auth">
+
+    <!-- Left: branding -->
+    <section class="auth-side">
+        <div class="brand">
+            <span class="brand-logo">₹</span>
+            <span class="brand-name" style="color:#fff">Expense<b style="color:#d9f5ea">Flow</b></span>
+        </div>
+        <h2>Know where every rupee goes.</h2>
+        <ul>
+            <li>📊 Charts &amp; reports that explain your spending</li>
+            <li>🔒 Private account – only you see your expenses</li>
+            <li>📱 Works on phone, tablet and laptop</li>
+        </ul>
+    </section>
+
+    <!-- Right: form -->
+    <section class="auth-form-wrap">
+        <div class="auth-card">
+            <div class="seg auth-tabs" id="tabs">
+                <button class="on" data-mode="login" type="button">Sign in</button>
+                <button data-mode="register" type="button">Create account</button>
+            </div>
+
+            <h1 id="authTitle">Welcome back 👋</h1>
+            <p class="muted" id="authSub">Sign in to see your expenses.</p>
+
+            <form id="authForm" novalidate>
+                <div class="field" id="nameField" hidden>
+                    <label for="name">Full name</label>
+                    <input type="text" id="name" placeholder="e.g. Priya Sharma" maxlength="100" autocomplete="name">
+                </div>
+
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="text" id="email" placeholder="you@example.com" maxlength="150" autocomplete="email" inputmode="email">
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="pw-wrap">
+                        <input type="password" id="password" placeholder="At least 6 characters" maxlength="100" autocomplete="current-password">
+                        <button type="button" id="showPw" class="pw-toggle" aria-label="Show password"></button>
+                    </div>
+                </div>
+
+                <div class="field" id="confirmField" hidden>
+                    <label for="confirm">Confirm password</label>
+                    <input type="password" id="confirm" placeholder="Type the password again" maxlength="100" autocomplete="new-password">
+                </div>
+
+                <p class="form-error" id="authError" hidden></p>
+
+                <button type="submit" class="btn btn-primary auth-submit" id="authBtn">Sign in</button>
+            </form>
+
+            <p class="muted auth-switch" id="authSwitch">New here? <a href="#" id="switchLink">Create an account</a></p>
+        </div>
+    </section>
+</main>
+
+<script>
+(function () {
+    const $ = id => document.getElementById(id);
+    let mode = "login";
+
+    // Already logged in? Go straight to the app.
+    fetch("/api/auth/me").then(r => { if (r.ok) location.replace("/"); }).catch(() => {});
+
+    function setMode(m) {
+        mode = m;
+        const reg = m === "register";
+        document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
+        $("nameField").hidden = !reg;
+        $("confirmField").hidden = !reg;
+        $("authTitle").textContent = reg ? "Create your account ✨" : "Welcome back 👋";
+        $("authSub").textContent = reg ? "It takes less than a minute." : "Sign in to see your expenses.";
+        $("authBtn").textContent = reg ? "Create account" : "Sign in";
+        $("password").autocomplete = reg ? "new-password" : "current-password";
+        $("authSwitch").innerHTML = reg
+            ? 'Already have an account? <a href="#" id="switchLink">Sign in</a>'
+            : 'New here? <a href="#" id="switchLink">Create an account</a>';
+        $("switchLink").onclick = e => { e.preventDefault(); setMode(reg ? "login" : "register"); };
+        $("authError").hidden = true;
+    }
+
+    document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+    $("switchLink").onclick = e => { e.preventDefault(); setMode("register"); };
+
+    $("showPw").onclick = () => {
+        const p = $("password");
+        p.type = p.type === "password" ? "text" : "password";
+    };
+
+    function fail(msg) { $("authError").textContent = msg; $("authError").hidden = false; }
+
+    $("authForm").addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const name = $("name").value.trim();
+        const email = $("email").value.trim();
+        const password = $("password").value;
+
+        if (mode === "register" && !name) return fail("Please enter your name.");
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("Please enter a valid email address.");
+        if (!password) return fail("Please enter your password.");
+        if (mode === "register") {
+            if (password.length < 6) return fail("Password must be at least 6 characters.");
+            if (password !== $("confirm").value) return fail("Passwords do not match.");
+        }
+        $("authError").hidden = true;
+
+        $("authBtn").disabled = true;
+        try {
+            const res = await fetch("/api/auth/" + mode, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(mode === "register" ? { name, email, password } : { email, password })
+            });
+            if (!res.ok) {
+                let msg = "Something went wrong. Please try again.";
+                try { msg = (await res.json()).message || msg; } catch (e) { /* not JSON */ }
+                return fail(msg);
+            }
+            location.replace("/");
+        } catch (e) {
+            fail("Cannot reach the server. Is the backend running?");
+        } finally {
+            $("authBtn").disabled = false;
+        }
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseFlow | Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=10">
+</head>
+
+<body class="booting">
+<div class="app">
+
+    <!-- ============ SIDEBAR (desktop) / BOTTOM BAR (mobile) ============ -->
+    <aside class="sidebar">
+        <a class="brand" href="#home">
+            <span class="brand-logo">₹</span>
+            <span class="brand-name">Expense<b>Flow</b></span>
+        </a>
+
+        <nav class="nav">
+            <a href="#home" class="nav-link" data-nav="home"><span class="ico">🏠</span><span>Home</span></a>
+            <a href="#add" class="nav-link" data-nav="add"><span class="ico">➕</span><span>Add Expense</span></a>
+            <a href="#transactions" class="nav-link" data-nav="transactions"><span class="ico">🧾</span><span>Transactions</span></a>
+            <a href="#reports" class="nav-link" data-nav="reports"><span class="ico">📊</span><span>Reports</span></a>
+        </nav>
+
+        <div class="sidebar-card">
+            <p class="sidebar-card-title">💡 Quick tip</p>
+            <p>Add expenses daily, then open <b>Reports</b> to see where your money goes.</p>
+        </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <div class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle">Home</h1>
+                <p id="pageSubtitle" class="muted">Your spending at a glance</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="period" id="periodBar">
+                    <select id="yearFilter" aria-label="Filter by year"></select>
+                    <select id="monthFilter" aria-label="Filter by month"></select>
+                </div>
+                <div class="user-chip" title="Signed in account">
+                    <span class="user-avatar" id="userAvatar">U</span>
+                    <div><strong id="userName">User</strong><small id="userEmail"></small></div>
+                </div>
+                <button class="icon-btn" id="themeToggle" title="Switch light / dark theme" aria-label="Toggle theme">🌙</button>
+                <button class="btn btn-ghost btn-sm" id="logoutBtn" title="Sign out of your account">⎋ Logout</button>
+            </div>
+        </header>
+
+        <!-- ================= HOME ================= -->
+        <section class="view" id="view-home">
+
+            <div class="hero">
+                <div>
+                    <p class="hero-hello"><span id="greeting">Hello</span>, <span class="name-btn" id="nameBtn">there</span> 👋</p>
+                    <h2 id="heroPeriod">Here is your spending summary</h2>
+                    <p class="hero-sub">Track every rupee, spot patterns, and stay in control.</p>
+                </div>
+                <a href="#add" class="btn btn-light">➕ Add expense</a>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi kpi-green">
+                    <span class="kpi-icon">💰</span>
+                    <p>Total spent</p>
+                    <h3 id="kpiTotal">₹0</h3>
+                    <small id="kpiTotalNote">in selected period</small>
+                </div>
+                <div class="kpi kpi-blue">
+                    <span class="kpi-icon">🧾</span>
+                    <p>Transactions</p>
+                    <h3 id="kpiCount">0</h3>
+                    <small>expenses recorded</small>
+                </div>
+                <div class="kpi kpi-amber">
+                    <span class="kpi-icon">⚖️</span>
+                    <p>Average expense</p>
+                    <h3 id="kpiAvg">₹0</h3>
+                    <small>per transaction</small>
+                </div>
+                <div class="kpi kpi-rose">
+                    <span class="kpi-icon">🏆</span>
+                    <p>Top category</p>
+                    <h3 id="kpiTop">—</h3>
+                    <small id="kpiTopNote">no data yet</small>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <div><h3>Where your money goes</h3><p class="muted">Share of spending by category</p></div>
+                    </div>
+                    <div class="chart-box chart-sm"><canvas id="homeDonut"></canvas></div>
+                    <p class="empty" id="homeDonutEmpty" hidden>No expenses in this period.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div><h3>Recent transactions</h3><p class="muted">Your latest 5 expenses</p></div>
+                        <a href="#transactions" class="link">View all →</a>
+                    </div>
+                    <ul class="recent" id="recentList"></ul>
+                </div>
+            </div>
+
+            <!-- Empty state for brand-new users -->
+            <div class="card empty-state" id="welcomeEmpty" hidden>
+                <div class="empty-emoji">🌱</div>
+                <h3>Welcome to ExpenseFlow!</h3>
+                <p class="muted">You have no expenses yet. Add your first one, or load some sample data to explore the charts.</p>
+                <div class="row-gap">
+                    <a href="#add" class="btn btn-primary">➕ Add my first expense</a>
+                    <button class="btn btn-ghost" id="loadSampleBtn">✨ Load sample data</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ADD / EDIT ================= -->
+        <section class="view" id="view-add">
+            <div class="card form-card">
+                <div class="card-head">
+                    <div>
+                        <h3 id="formTitle">Add a new expense</h3>
+                        <p class="muted" id="formHint">Fill in the details below and press save.</p>
+                    </div>
+                </div>
+
+                <form id="expenseForm" autocomplete="off" novalidate>
+                    <div class="field">
+                        <label for="name">What did you spend on?</label>
+                        <input type="text" id="name" placeholder="e.g. Lunch with friends" maxlength="100">
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="amount">Amount</label>
+                            <div class="input-prefix"><span>₹</span><input type="number" id="amount" placeholder="0.00" min="0.01" step="0.01" inputmode="decimal"></div>
+                        </div>
+                        <div class="field">
+                            <label for="expenseDate">Date</label>
+                            <input type="date" id="expenseDate">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Category <small class="muted">(pick one or create your own)</small></label>
+                        <div class="chips" id="categoryChips"></div>
+                    </div>
+
+                    <p class="form-error" id="formError" hidden></p>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="saveBtn">💾 Save expense</button>
+                        <button type="button" class="btn btn-ghost" id="cancelEditBtn" hidden>Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= TRANSACTIONS ================= -->
+        <section class="view" id="view-transactions">
+            <div class="card">
+                <div class="toolbar">
+                    <div class="search"><span>🔍</span><input type="search" id="searchBox" placeholder="Search by name or category…"></div>
+                    <select id="categoryFilter" aria-label="Filter by category"></select>
+                    <select id="sortBy" aria-label="Sort">
+                        <option value="newest">Newest first</option>
+                        <option value="oldest">Oldest first</option>
+                        <option value="high">Highest amount</option>
+                        <option value="low">Lowest amount</option>
+                    </select>
+                    <button class="btn btn-ghost btn-sm" id="resetBtn">Reset</button>
+                    <button class="btn btn-soft btn-sm" id="exportBtn">⬇ Export CSV</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Date</th><th>Expense</th><th>Category</th><th class="num">Amount</th><th class="act">Actions</th></tr>
+                        </thead>
+                        <tbody id="expenseTable"></tbody>
+                    </table>
+                </div>
+                <div class="table-foot"><span id="tableCount">0 expenses</span><span id="tableTotal">Total: ₹0</span></div>
+            </div>
+        </section>
+
+        <!-- ================= REPORTS ================= -->
+        <section class="view" id="view-reports">
+
+            <div class="report-top">
+                <p class="muted" id="reportPeriodNote">Showing all time</p>
+                <button class="btn btn-soft btn-sm" id="printBtn">🖨 Print / Save as PDF</button>
+            </div>
+
+            <div class="insights" id="insights"></div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <div><h3>Spending by category</h3><p class="muted">Pie / doughnut chart</p></div>
+                        <div class="seg" data-target="share">
+                            <button class="on" data-type="doughnut">Doughnut</button>
+                            <button data-type="pie">Pie</button>
+                        </div>
+                    </div>
+                    <div class="chart-box"><canvas id="chartShare"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div><h3>Category comparison</h3><p class="muted">Bar chart · amount per category</p></div>
+                    </div>
+                    <div class="chart-box"><canvas id="chartBars"></canvas></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div><h3>Monthly trend</h3><p class="muted" id="trendNote">Total spent each month</p></div>
+                    <div class="seg" data-target="trend">
+                        <button class="on" data-type="bar">Bar</button>
+                        <button data-type="line">Line</button>
+                    </div>
+                </div>
+                <div class="chart-box chart-wide"><canvas id="chartTrend"></canvas></div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                        <div><h3>Spending by weekday</h3><p class="muted">Which days cost you the most?</p></div>
+                    </div>
+                    <div class="chart-box chart-sm"><canvas id="chartWeekday"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div><h3>Top 5 biggest expenses</h3><p class="muted">In the selected period</p></div>
+                    </div>
+                    <ol class="top5" id="top5List"></ol>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">ExpenseFlow · Personal Expense Tracker · Built with Spring Boot, MySQL &amp; JavaScript</footer>
+    </div>
+</div>
+
+<!-- Modal (used for confirmations, new category, name) -->
+<div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+        <h3 id="modalTitle">Title</h3>
+        <p id="modalText" class="muted"></p>
+        <input type="text" id="modalInput" hidden maxlength="40">
+        <div class="modal-actions">
+            <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+            <button class="btn btn-primary" id="modalOk">OK</button>
+        </div>
+    </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="/chart.umd.js"></script>
+<script src="/script.js?v=10"></script>
+</body>
+</html>
